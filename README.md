@@ -1,8 +1,8 @@
 # Do training-site trust scores predict performance at a new hospital?
 
-Code, frozen outputs and results of a pre-specified external-validity study of explanation-trust (TRAX-style), calibration and corruption-robustness scores for medical image classifiers. The manuscript is in preparation for submission to *Array* (Elsevier); it is not included here.
+Code, frozen outputs and results of a pre-specified external-validity study of explanation-trust (TRAX-style), calibration and corruption-robustness scores for medical image classifiers. The manuscript is submitted to *Array* (Elsevier); it is not included here.
 
-**Author:** Hadi Almohab
+**Authors:** Hadi Almohab (corresponding, hadi.almohab@nusaputra.ac.id), Adhi Kusnadi, Deshinta Arrova Dewi, Laila Fitriana, Deden Witarsyah, Anggy Pradiftha Junfithrana
 
 ## The question
 
