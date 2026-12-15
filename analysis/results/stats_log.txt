@@ -1,0 +1,1 @@
+analysis complete: {'task': 'primary', 'B': 2000, 'modalities': {'derm': {'sites': ['bcn20000', 'padufes20'], 'primary_sites': ['bcn20000'], 'n_configs': 16, 'n_runs': 48, 'kendall_w': 0.6643439088598402}, 'histo': {'sites': ['center1', 'center2'], 'primary_sites': ['center1', 'center2'], 'n_configs': 16, 'n_runs': 48, 'kendall_w': 0.7007613925199709}}}

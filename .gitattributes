@@ -1,0 +1,6 @@
+*.npz binary
+*.tsr binary
+*.crt binary
+*.pdf binary
+*.png binary
+*.zip binary

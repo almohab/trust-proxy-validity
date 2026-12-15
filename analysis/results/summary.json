@@ -1,0 +1,31 @@
+{
+  "B": 2000,
+  "modalities": {
+    "derm": {
+      "kendall_w": 0.6643439088598402,
+      "n_configs": 16,
+      "n_runs": 48,
+      "primary_sites": [
+        "bcn20000"
+      ],
+      "sites": [
+        "bcn20000",
+        "padufes20"
+      ]
+    },
+    "histo": {
+      "kendall_w": 0.7007613925199709,
+      "n_configs": 16,
+      "n_runs": 48,
+      "primary_sites": [
+        "center1",
+        "center2"
+      ],
+      "sites": [
+        "center1",
+        "center2"
+      ]
+    }
+  },
+  "task": "primary"
+}

@@ -1,0 +1,17 @@
+modality,quantity,site,task,min,max,argmin,argmax,n_configs,n_runs
+derm,config_mean_id_auroc,,,0.8896198383915506,0.9376834001399758,derm__mnv3l__strong,derm__vitt__standard,16,48
+derm,config_mean_trax_screening,,,0.19753969599764135,0.3689377007687709,derm__vitt__strong,derm__mnv3l__standard,16,48
+derm,config_mean_id_ece,,,0.0187487059706851,0.06491588507243364,derm__resnet18__standard,derm__mnv3l__standard,16,48
+derm,config_mean_corruption_retained_auroc,,,0.7366605210340952,0.9846007631855261,derm__mnv3l__standard,derm__vitt__strong,16,48
+derm,config_mean_ext_auroc,bcn20000,primary,0.5901389382071031,0.7555535303799711,derm__regnety016__standard,derm__vitt__standard,16,48
+derm,config_mean_ext_auroc,bcn20000,primary_histoconfirmed,0.5891995011629004,0.7520286871772496,derm__regnety016__standard,derm__vitt__standard,16,48
+derm,config_mean_ext_auroc,bcn20000,secondary_mel_vs_nev,0.5524865888544821,0.7522635330244348,derm__regnety016__standard,derm__vitt__standard,16,48
+derm,config_mean_ext_auroc,padufes20,primary,0.7354688148007563,0.8446871447440815,derm__mnv3l__standard,derm__vitt__standard,16,48
+derm,config_mean_ext_auroc,padufes20,primary_histoconfirmed,0.6973390470360168,0.8340740740740741,derm__mnv3l__standard,derm__resnet18__standard,16,48
+derm,config_mean_ext_auroc,padufes20,secondary_mel_vs_nev,0.6380832282471627,0.7950819672131147,derm__resnet50__standard,derm__regnety016__strong,16,48
+histo,config_mean_id_auroc,,,0.9653508168440489,0.9974698872090717,histo__resnet50__standard,histo__vitt__standard,16,48
+histo,config_mean_trax_screening,,,0.18541306895633328,0.31886685444254687,histo__vitt__standard,histo__resnet50__standard,16,48
+histo,config_mean_id_ece,,,0.002877162828882167,0.043552103661169767,histo__vitt__standard,histo__resnet50__standard,16,48
+histo,config_mean_corruption_retained_auroc,,,0.825893682095824,0.9958670773710677,histo__mnv3l__standard,histo__vitt__strong,16,48
+histo,config_mean_ext_auroc,center1,primary,0.9721288515966972,0.9875912634298273,histo__regnety016__standard,histo__resnet50__standard,16,48
+histo,config_mean_ext_auroc,center2,primary,0.8718687680681594,0.9919381708926912,histo__effb0__standard,histo__densenet121__strong,16,48

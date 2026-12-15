@@ -1,0 +1,16 @@
+# torch / torchvision: use the versions preinstalled on Kaggle (recorded in every result.json)
+timm==1.0.32
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+matplotlib
+pyyaml
+cryptography
+imagehash
+pillow
+pyarrow
+requests
+huggingface_hub
+rfc3161ng==2.1.3

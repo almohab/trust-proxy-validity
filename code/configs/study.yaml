@@ -1,0 +1,149 @@
+# Study configuration: trust-proxy validity study (Stage 6)
+# Every value here is part of the frozen protocol. Changing any value after the
+# freeze step invalidates FREEZE_MANIFEST.json and blocks unsealing.
+
+study:
+  name: trust-proxy-validity
+  protocol_version: "1.3.0"   # v1.2: approved decisions P1–P6; v1.3: budget deviation D1 (14 Dec 2026, docs/DEVIATIONS.md)
+  modalities: [derm, histo]
+
+# 16 ImageNet-pretrained backbones (timm 1.0.x tags) x 2 augmentation regimes
+# = 32 configurations per modality. Seeds are replicates WITHIN a configuration.
+architectures:
+  - {name: resnet18.a1_in1k,                           short: resnet18,   family: cnn}
+  - {name: resnet34.a1_in1k,                           short: resnet34,   family: cnn}
+  - {name: resnet50.a1_in1k,                           short: resnet50,   family: cnn}
+  - {name: resnext50_32x4d.a1h_in1k,                   short: resnext50,  family: cnn}
+  - {name: densenet121.tv_in1k,                        short: densenet121, family: cnn}
+  - {name: efficientnet_b0.ra_in1k,                    short: effb0,      family: cnn}
+  - {name: efficientnet_b2.ra_in1k,                    short: effb2,      family: cnn}
+  - {name: mobilenetv3_large_100.ra_in1k,              short: mnv3l,      family: cnn}
+  - {name: regnety_016.tv2_in1k,                       short: regnety016, family: cnn}
+  - {name: convnext_tiny.fb_in1k,                      short: convnextt,  family: cnn}
+  - {name: ghostnet_100.in1k,                          short: ghostnet,   family: cnn}
+  - {name: vgg16_bn.tv_in1k,                           short: vgg16bn,    family: cnn, batch_size: 48}
+  - {name: vit_tiny_patch16_224.augreg_in21k_ft_in1k,  short: vitt,       family: vit}
+  - {name: vit_small_patch16_224.augreg_in21k_ft_in1k, short: vits,       family: vit}
+  - {name: deit_small_patch16_224.fb_in1k,             short: deits,      family: vit}
+  - {name: swin_tiny_patch4_window7_224.ms_in1k,       short: swint,      family: swin}
+
+augmentations: [standard, strong]
+seeds: [0, 1, 2, 3, 4]
+
+# Pre-specified, label-blind design rule applied after the timing pilot
+# (notebook 00) and BEFORE any external label exists in decrypted form.
+design_rule:
+  budget_gpu_hours: 110          # set to your realistic Kaggle budget before running notebook 00
+  options_in_order:              # first option whose projected cost <= budget is used
+    - {name: full,     n_architectures: 16, seeds: [0, 1, 2, 3, 4]}
+    - {name: seeds3,   n_architectures: 16, seeds: [0, 1, 2]}
+    - {name: arch12s3, n_architectures: 12, seeds: [0, 1, 2]}   # drops the 4 most expensive archs
+    # v1.3 (approved by the investigator on 14 Dec 2026, before any outcome was seen): two further steps.
+    # Their halved epochs are set in `training` below (max_epochs), not as per-run limits.
+    - {name: arch12s3_half, n_architectures: 12, seeds: [0, 1, 2]}
+    - {name: arch8s3_half,  n_architectures: 8,  seeds: [0, 1, 2]}
+  note: >-
+    Configurations are prioritised over seeds because between-configuration power
+    depends on the number of configurations (see docs/POWER.md).
+
+training:
+  common:
+    optimizer: adamw
+    lr: 2.0e-4
+    weight_decay: 0.05
+    warmup_epochs: 1
+    scheduler: cosine
+    batch_size: 64
+    amp: true
+    channels_last: true
+    num_workers: 4
+    label_smoothing: 0.0
+    select_metric: val_auroc
+    deterministic: true
+  derm:
+    store_size: 256
+    input_size: 224
+    max_epochs: 10        # v1.3 deviation D1: halved from 20 (budget ladder step 5)
+    patience: 4
+  histo:
+    store_size: 96
+    input_size: 224
+    max_epochs: 3         # v1.3 deviation D1: halved from 6 (budget ladder step 5)
+    patience: 2
+
+data:
+  derm:
+    source: ham10000
+    externals: [bcn20000, padufes20]
+    split_fractions: {train: 0.70, val: 0.10, test: 0.20}   # grouped by lesion_id, stratified by label
+    split_seed: 20261214
+    dedup_hamming_threshold: 6      # pHash candidates (64-bit Hamming distance)
+    dedup_confirm_min_corr: 0.95    # candidate confirmed if 32x32 grey thumbnails correlate >= 0.95
+    task: primary                   # see label_mapping.yaml
+  histo:
+    source_centers: [0, 3, 4]       # WILDS training hospitals
+    external_centers: [1, 2]        # WILDS OOD-val and OOD-test hospitals
+    hf_repo: wltjr1007/Camelyon17-WILDS
+    hf_revision: d784d5344ba6c967f83f9f3d9b2f1e2a4d6eb78f
+    expected_counts: {train: 302436, validation: 68464, test: 85054}
+    id_test_fraction: 0.20          # patient-disjoint ID test: whole patients until >= 20% of each hospital's patches
+    n_train: 30000
+    n_val: 5000                     # slide-disjoint from train slides (patients shared; used only for early stopping, TS, threshold)
+    n_id_test: 10000
+    n_external_per_center: 10000    # label-blind random sample, stratified by slide
+    sample_seed: 20261214
+
+proxies:
+  n_xai: 500                 # fixed ID-test subset, identical for all models (TRAX reference: 300)
+  n_corruption: 1000         # fixed ID-test subset, identical for all models
+  # v1.3 deviation D1: multiverse (S12, H4 Kendall W) and the v1-style score (S14) on a fixed,
+  # label-stratified subset of the XAI images; primary TRAX, its factors, S16 and plausibility on all n_xai
+  n_xai_secondary: 100
+  secondary_subset_seed: 20261214
+  calibration_bins: 15
+  sensitivity_target: 0.90   # operating point set on ID validation
+  # ---- explanation settings: aligned with the TRAX reference code (approved decision P1, 14 Dec 2026)
+  ig_steps: 32
+  ig_method: gausslegendre   # Captum default, used by the TRAX reference code
+  ig_reduction: sum_of_abs   # map = sum over channels of |attribution| (reference code)
+  map_compare_size: null     # null = compare maps at full resolution (reference code)
+  iou_top_fraction: 0.10     # top 10% (reference topk_percent: 10)
+  trax:
+    K: 3
+    perturb_space: normalised          # perturbations applied in the model's normalised space (reference code)
+    perturb: {rot_deg: 3.0, trans_px: 4, brightness: 0.05, contrast: 0.05, noise_sigma: 0.02}
+    target_class: true_label           # explain the true (ID) label (reference code); alternative: predicted
+    ig_baseline: mean                  # zero in normalised space (Captum default)
+    primary_methods: [gradcam]         # stability and faithfulness from Grad-CAM (reference code)
+    deletion_fraction: 0.10
+    deletion_baseline: mean            # deleted pixels set to 0 in normalised space
+    aggregation: run_level             # weighted geometric mean of the factor means (reference code)
+    clip_per_image: true               # stability and consistency clipped to [0, 1] per image (reference code)
+    weights_screening: {faithfulness: 0.35, stability: 0.25, robustness: 0.25, consistency: 0.15}
+    weights_decision:  {faithfulness: 0.40, stability: 0.20, robustness: 0.25, consistency: 0.15}
+    weights_research:  {faithfulness: 0.30, stability: 0.35, robustness: 0.15, consistency: 0.20}
+    # secondary S16: the reference code's pixel-level handling (nearest upsampling, inclusive ties, argsort ranks)
+    secondary_refexact: true
+    # secondary S14: the pre-specified v1 settings, computed from the same explanation run
+    secondary_v1: {methods: [gradcam, ig], deletion_fraction: 0.15, deletion_baseline: zero, compare_size: 56,
+                   aggregation: per_image}
+  multiverse:                          # 4 x 3 x 3 x 2 = 72 specifications (secondary)
+    methods: [gradcam, gradcampp, ig, mean_gradcam_ig]
+    deletion_fraction: [0.05, 0.10, 0.30]
+    deletion_baseline: [mean, zero, blur]
+    perturb_scale: [1.0, 2.0]
+  corruption:
+    severities: 5
+    # primary corruption-robustness proxy (unchanged since v1): mean retained AUROC over these families
+    families: [gaussian_noise, gaussian_blur, jpeg, contrast, gamma, downsample]
+    histo_extra: [stain_jitter]
+    # P5 (approved 14 Dec 2026): extra families used only in the secondary corruption sensitivity analysis
+    sensitivity_extra: {derm: [illumination, white_balance], histo: [illumination]}
+    # families that resemble an operation of either augmentation regime (ColorJitter in both regimes;
+    # blur, noise and HED stain jitter in the strong regime); excluded from the "non-augmentation" proxy
+    augmentation_overlap: [gaussian_noise, gaussian_blur, stain_jitter, contrast, gamma, white_balance]
+    augmentation_overlap_v1: [gaussian_noise, gaussian_blur, stain_jitter]
+
+checkpoints:
+  save: true
+  dtype: float16

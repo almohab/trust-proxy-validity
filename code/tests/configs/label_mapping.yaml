@@ -1,0 +1,33 @@
+# Label mapping, frozen before any external label is decrypted.
+# Mapping and exclusions for EXTERNAL sites are applied only inside tpv.unseal.
+
+derm:
+  primary:   # malignant (1) vs benign (0); actinic keratosis / indeterminate excluded
+    ham10000:
+      positive: [mel, bcc]
+      negative: [nv, bkl, df, vasc]
+      exclude: [akiec]
+    bcn20000:   # ISIC fields: diagnosis_1 / diagnosis_3
+      positive_diagnosis_1: [Malignant]
+      negative_diagnosis_1: [Benign]
+      exclude_diagnosis_1: [Indeterminate]
+      exclude_diagnosis_3_contains: ["Actinic keratosis", "actinic keratosis"]
+    padufes20:  # field: diagnostic
+      positive: [MEL, BCC, SCC]
+      negative: [NEV, SEK]
+      exclude: [ACK]
+  # P6 (approved 14 Dec 2026), secondary analysis: the primary task restricted to lesions whose diagnosis
+  # was confirmed by histopathology. Labels as in `primary`; ineligible lesions are excluded at unsealing.
+  primary_histoconfirmed:
+    eligibility:
+      bcn20000: {field: diagnosis_confirm_type, equals_any: [histopathology]}   # ISIC field, case-insensitive
+      padufes20: {field: biopsed, equals_any: ["true", "1", "yes"]}            # PAD-UFES-20 field, case-insensitive
+    min_per_class: 10     # synthetic test only (study value: 30)
+  secondary_mel_vs_nev:
+    ham10000: {positive: [mel], negative: [nv]}
+    bcn20000: {positive_diagnosis_3_contains: ["Melanoma"], negative_diagnosis_3_contains: ["Nevus"]}
+    padufes20: {positive: [MEL], negative: [NEV]}
+
+histo:
+  primary:
+    camelyon17: {positive: [1], negative: [0]}

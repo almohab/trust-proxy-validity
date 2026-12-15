@@ -1,0 +1,12 @@
+{
+  "timestamp_utc": "2026-12-15T05:46:32Z",
+  "digest_file": "FREEZE_DIGEST.txt",
+  "digest_file_sha256_sent_to_tsa": "c1f3d197a6ec982b297090141b4b0771ebc4e8ed277d86942aed5edd479c3ec2",
+  "freeze_digest": "d24e3e8588ddbbef6e8f2d219c584c3a454de7140768546397aaae639b54017d",
+  "tsa_url": "http://timestamp.digicert.com",
+  "tsa_signer_subject": "CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1,O=DigiCert\\, Inc.,C=US",
+  "tsa_signer_issuer": "CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1,O=DigiCert\\, Inc.,C=US",
+  "tsa_cert_sha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc",
+  "token_sha256": "a903a50966462c534da2a4844637c25ec46e22487dce421697545fc66dc6de81",
+  "earlier_attempt": "FreeTSA token could not be verified (EC signature; verifier supports RSA only)"
+}

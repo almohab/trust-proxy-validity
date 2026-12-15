@@ -1,0 +1,137 @@
+# Statistical analysis plan (pre-registration content).
+# Frozen by tpv.freeze together with all code. Deviations after unsealing must be
+# reported as deviations in the manuscript.
+
+units:
+  configuration: "architecture x augmentation regime (32 per modality in the full design)"
+  replicate: "random seed within a configuration (never treated as an independent configuration)"
+  primary_unit_of_inference: configuration
+  per_model_metric_clustering:
+    derm_source: lesion_id
+    bcn20000: lesion_id
+    padufes20: patient_id
+    histo: patient_id
+
+sites:      # approved decision P2 (14 Dec 2026)
+  derm:
+    primary: [bcn20000]        # the confirmatory dermoscopy estimate uses BCN20000 only
+    secondary: [padufes20]     # reported separately; pooled with BCN20000 only in sensitivity analysis S3b
+  histo:
+    primary: [center1, center2]
+    secondary: []
+  descriptions:
+    bcn20000: "Hospital Clinic de Barcelona, Spain; dermoscopic images (ISIC collection 249)"
+    padufes20: "Dermatological and Surgical Assistance Program (PAD), Federal University of Espirito Santo, Brazil; clinical photographs taken with smartphones in 11 countryside cities, 2018-2019 (not dermoscopy; not a single hospital)"
+    center1: "CAMELYON17 hospital 1 (WILDS OOD validation centre)"
+    center2: "CAMELYON17 hospital 2 (WILDS OOD test centre)"
+
+outcomes:   # computed per run per external site after unsealing
+  primary: ext_auroc
+  secondary: [ext_auroc_drop, ext_ece, ext_brier, ext_aurc, ext_sens_at_id_threshold, ext_spec_at_id_threshold]
+
+proxies:    # computed on in-distribution data before unsealing
+  baseline: id_auroc
+  candidates:
+    - trax_screening          # primary proxy for H2
+    - trax_faithfulness
+    - trax_stability
+    - trax_robustness
+    - trax_consistency
+    - id_ece
+    - id_brier
+    - id_nll
+    - corruption_retained_auroc
+    - plausibility_energy
+    - id_aurc
+  secondary_only:             # analysed in sensitivity analyses, never in the H2/H3 families
+    - trax_v1style_screening                  # S14 (P1): the pre-specified v1 TRAX settings
+    - trax_refexact_screening                 # S16 (P1): reference code's pixel-level handling
+    - corruption_retained_auroc_nonaug        # S10 (P5): families overlapping neither augmentation regime
+    - corruption_retained_auroc_nonaug_v1     # S10 as defined in v1
+    - corruption_retained_auroc_all_families  # S15 (P5): primary + added families
+    - "corruption_retained_<family>"          # S15 (P5): each family on its own
+
+transforms:
+  auroc_scale: logit          # logit(AUROC) for all regressions; Spearman is scale-free
+  aggregation_over_seeds: mean_of_seeds_on_analysis_scale
+
+hypotheses:
+  H1:
+    estimand: "Spearman rho between configuration-mean ID AUROC and configuration-mean external AUROC, per site"
+    test: "two-way cluster bootstrap 95% CI excludes 0"
+  H2_primary:
+    estimand: "adjusted predictiveness of trax_screening (TRAX aligned with the reference code, P1): Spearman rho between proxy and residual of logit(ext AUROC) ~ logit(ID AUROC), configuration level, per site; per modality the mean over its PRIMARY sites (dermoscopy: BCN20000; histopathology: centres 1 and 2)"
+    test: "two-sided; two-way cluster bootstrap 95% CI; equivalence (TOST) if the 90% CI lies within [-0.30, 0.30]"
+    smallest_effect_of_interest: 0.30
+    confirmatory: true
+  H3:
+    estimand: "adjusted predictiveness of id_ece, id_brier, corruption_retained_auroc for ext_auroc and ext_ece"
+    multiplicity: holm_within_family
+  H4:
+    estimand: "test-retest reliability across seeds: ICC(1) one-way random, configurations as targets; Kendall W of configuration rankings across the 72 multiverse specifications"
+    thresholds: {icc_adequate: 0.75, kendall_w_adequate: 0.70}
+  H5:
+    estimand: "expected regret in external AUROC when choosing 1 configuration from a random shortlist of k=5, selection by proxy vs by ID AUROC alone"
+    shortlists: 10000
+    test: "paired two-way cluster bootstrap 95% CI of regret difference"
+  comparison_with_id_auroc_alone:
+    - "leave-one-configuration-out prediction of logit(ext AUROC): model0 = ID AUROC; model1 = ID AUROC + proxy; report delta RMSE with bootstrap CI"
+    - "H5 regret comparison"
+  within_configuration:
+    estimand: "correlation between seed deviations from configuration means (proxy vs residual of external AUROC), fixed effects for configuration; df = n_runs - n_configs - 2 (one covariate, ID AUROC)"
+    role: secondary
+
+bootstrap:
+  B: 2000
+  two_way: "resample configurations (seeds stay within their configuration) AND external test clusters (lesions / patients), the same cluster resample shared by all runs in a replicate"
+  ci: percentile
+  seed: 20261214
+
+pooling:
+  within_modality: "mean of PRIMARY-site estimates inside each bootstrap replicate (sites share models); secondary sites reported separately"
+  across_modalities: "inverse-variance fixed-effect pooling of Fisher-z (modalities are independent)"
+
+sensitivity_analyses:
+  - S1_kendall_tau_instead_of_spearman
+  - S2_cnn_only
+  - S3_per_site_not_pooled
+  - S4_three_seeds_subset
+  - S5_raw_auroc_scale
+  - S6_temperature_scaled_calibration
+  - S7_trax_weight_profiles_decision_research
+  - S8_leave_one_architecture_family_out
+  - S9_secondary_task_mel_vs_nev
+  - S3b_dermoscopy_pooled_over_bcn20000_and_padufes20      # P2
+  - S10_corruption_families_not_used_in_augmentation       # widened in v1.2 (P5); v1 definition also reported
+  - S11_strong_vs_standard_augmentation_separately
+  - S12_multiverse_specification_curve                     # 72 specifications (P1)
+  - S13_histopathology_confirmed_external_lesions          # P6, see secondary_analyses
+  - S14_trax_v1_settings                                   # P1, see secondary_analyses
+  - S15_corruption_family_by_family                        # P5, see secondary_analyses
+  - S16_trax_reference_exact_pixel_handling                # P1, see secondary_analyses
+
+secondary_analyses:   # pre-specified; reported in full; they never change the primary design or H2
+  P5_corruption:
+    families_primary_proxy: [gaussian_noise, gaussian_blur, jpeg, contrast, gamma, downsample, "+ stain_jitter (histo)"]
+    families_added: {derm: [illumination, white_balance], histo: [illumination]}
+    severities: "5 per family, fixed in src/tpv/corruptions.py SEVERITY (docs/CORRUPTIONS.md)"
+    augmentation_overlap: [gaussian_noise, gaussian_blur, stain_jitter, contrast, gamma, white_balance]
+    proxies: "retained AUROC (mean corrupted AUROC / clean AUROC) for: non-augmentation families; v1 non-augmentation set; all families; each family"
+    estimand: "adjusted predictiveness for ext_auroc, per site and pooled over primary sites, two-way bootstrap 95% CI"
+    multiplicity: "Holm within the P5 family (pooled estimates); unadjusted CIs also shown"
+  P6_histopathology_confirmed:
+    eligibility: "BCN20000: diagnosis_confirm_type == histopathology; PAD-UFES-20: biopsed == True (configs/label_mapping.yaml)"
+    labels: "as in the primary task; actinic keratosis and Indeterminate still excluded"
+    minimum: "a site is analysed only with >= 30 eligible positive and >= 30 eligible negative images"
+    reported: "eligible n, positives, negatives, clusters and lesions not confirmed, per site (UNSEAL_LOG.json)"
+    analysis: "the full pre-specified analysis repeated on this subset (results/secondary_histoconfirmed/); estimates shown beside the primary ones; no test of the difference"
+    limitation: "verification (spectrum) bias: benign lesions are biopsied when suspicious, so confirmed benign lesions are atypical and few (PAD-UFES-20: all cancers but only part of nevi and seborrhoeic keratoses were biopsied)"
+  P1_trax_reference_exact:
+    proxy: trax_refexact_screening
+    definition: "primary settings plus the reference code's pixel-level handling: signed Grad-CAM upsampled by nearest neighbour and min-max scaled, top-10% regions including all pixels tied with the threshold, ranks by double argsort, deletion of all tied pixels"
+  P1_trax_v1_settings:
+    proxy: trax_v1style_screening
+    definition: "factors averaged over Grad-CAM and IG, 15% deletion filled black, maps compared at 56 x 56, no per-image clipping, per-image geometric mean averaged over images; computed from the primary explanation run (same explained class, perturbations and IG settings)"
+
+missing_data:
+  failed_runs: "rerun once with the same seed; if it fails again, report and exclude; a configuration is analysed if at least 3 seeds completed"

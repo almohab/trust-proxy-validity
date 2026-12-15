@@ -1,0 +1,18 @@
+{
+  "B": 2000,
+  "modalities": {
+    "derm": {
+      "kendall_w": 0.6643439088598402,
+      "n_configs": 16,
+      "n_runs": 48,
+      "primary_sites": [
+        "bcn20000"
+      ],
+      "sites": [
+        "bcn20000",
+        "padufes20"
+      ]
+    }
+  },
+  "task": "secondary_mel_vs_nev"
+}

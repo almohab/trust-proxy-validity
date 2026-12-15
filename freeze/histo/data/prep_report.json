@@ -1,0 +1,105 @@
+{
+  "code": "c07b3b4ec0c1e71b5d162b5ee356f04d0a8bb626abf19bd56b1e4dbfe93903e8",
+  "env": {
+    "cuda": null,
+    "cudnn": null,
+    "gpus": [],
+    "numpy": "2.1.3",
+    "nvidia_smi": null,
+    "pandas": "2.3.3",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "scipy": "1.16.3",
+    "sklearn": "1.6.1",
+    "statsmodels": "0.15.0",
+    "time_utc": "2026-12-14T08:03:44Z",
+    "timm": "1.0.32",
+    "torch": "2.11.0+cpu",
+    "torchvision": "0.26.0+cpu"
+  },
+  "externals": {
+    "center1": {
+      "array_sha256": "396d5ea7260e9c7085c011476a49fc89c14055647ceaf5bb00a8193abc365277",
+      "n_images": 9995,
+      "seal": {
+        "columns": [
+          "image_id",
+          "label"
+        ],
+        "key_column": "image_id",
+        "n_rows": 9995,
+        "plaintext_sha256": "8413f3039dde0ae6e01d1399a4fa70171668ab2d81cca123e4cb49ce90eef829",
+        "public_key_sha256": "0dce2afbd97ef3cb6e48e2912a9edf91cf4baaf801d663684bb2e1c9a429c094",
+        "site": "center1"
+      }
+    },
+    "center2": {
+      "array_sha256": "642a8e9be85cda6d4a8186deff3b9bce580eb4bd55377f701ce35531a648ae78",
+      "n_images": 9994,
+      "seal": {
+        "columns": [
+          "image_id",
+          "label"
+        ],
+        "key_column": "image_id",
+        "n_rows": 9994,
+        "plaintext_sha256": "6c1db89dd52dc9e74ccdaab43a82a54823976e936169c8ebb370f05d6627801b",
+        "public_key_sha256": "0dce2afbd97ef3cb6e48e2912a9edf91cf4baaf801d663684bb2e1c9a429c094",
+        "site": "center2"
+      }
+    }
+  },
+  "id_test_patients": [
+    9,
+    15,
+    68,
+    75,
+    80,
+    86,
+    88,
+    92
+  ],
+  "mirror_counts": {
+    "test": 85054,
+    "train": 302436,
+    "validation": 68464
+  },
+  "modality": "histo",
+  "n_rows_total": 455954,
+  "patients_per_center": {
+    "0": 7,
+    "3": 10,
+    "4": 9
+  },
+  "rows_per_center": {
+    "0": 59436,
+    "1": 34904,
+    "2": 85054,
+    "3": 129838,
+    "4": 146722
+  },
+  "separation": {
+    "patients_in_more_than_one_hospital": 0,
+    "slides_in_more_than_one_hospital": 0,
+    "slides_per_patient_max": 3,
+    "source_patients_also_in_external_hospitals": 0
+  },
+  "slides_per_split": {
+    "test": 10,
+    "train": 17,
+    "val": 3
+  },
+  "source_array_sha256": "d6c093530399c79e833688f0930bc63a3557027aa70c92af58df4a4402516540",
+  "source_counts": {
+    "0": {
+      "test": 7019,
+      "train": 12193,
+      "val": 2987
+    },
+    "1": {
+      "test": 2981,
+      "train": 17807,
+      "val": 2013
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "allow_no_commitment": false,
+  "commitment_file": "commitment\\FREEZE_DIGEST.tsr",
+  "commitment_file_sha256": "a903a50966462c534da2a4844637c25ec46e22487dce421697545fc66dc6de81",
+  "commitment_url": null,
+  "freeze_digest": "d24e3e8588ddbbef6e8f2d219c584c3a454de7140768546397aaae639b54017d",
+  "sites": {
+    "derm|bcn20000|primary": {
+      "n_clusters": 4763,
+      "n_excluded": 2244,
+      "n_images": 18936,
+      "n_neg": 7823,
+      "n_pos": 8869,
+      "n_scored": 16692
+    },
+    "derm|bcn20000|primary_histoconfirmed": {
+      "estimable": true,
+      "min_per_class": 30,
+      "n_clusters": 3404,
+      "n_excluded": 6334,
+      "n_images": 18936,
+      "n_neg": 5094,
+      "n_not_confirmed": 4090,
+      "n_pos": 7508,
+      "n_primary_scored": 16692,
+      "n_scored": 12602
+    },
+    "derm|bcn20000|secondary_mel_vs_nev": {
+      "n_clusters": 2628,
+      "n_excluded": 8663,
+      "n_images": 18936,
+      "n_neg": 5639,
+      "n_pos": 4634,
+      "n_scored": 10273
+    },
+    "derm|padufes20|primary": {
+      "n_clusters": 969,
+      "n_excluded": 730,
+      "n_images": 2298,
+      "n_neg": 479,
+      "n_pos": 1089,
+      "n_scored": 1568
+    },
+    "derm|padufes20|primary_histoconfirmed": {
+      "estimable": true,
+      "min_per_class": 30,
+      "n_clusters": 693,
+      "n_excluded": 1134,
+      "n_images": 2298,
+      "n_neg": 75,
+      "n_not_confirmed": 404,
+      "n_pos": 1089,
+      "n_primary_scored": 1568,
+      "n_scored": 1164
+    },
+    "derm|padufes20|secondary_mel_vs_nev": {
+      "n_clusters": 217,
+      "n_excluded": 2002,
+      "n_images": 2298,
+      "n_neg": 244,
+      "n_pos": 52,
+      "n_scored": 296
+    },
+    "histo|center1|primary": {
+      "n_clusters": 8,
+      "n_excluded": 0,
+      "n_images": 9995,
+      "n_neg": 4965,
+      "n_pos": 5030,
+      "n_scored": 9995
+    },
+    "histo|center2|primary": {
+      "n_clusters": 9,
+      "n_excluded": 0,
+      "n_images": 9994,
+      "n_neg": 5015,
+      "n_pos": 4979,
+      "n_scored": 9994
+    }
+  },
+  "timestamp": {
+    "ok": true,
+    "time_utc": "2026-12-15T05:46:32Z",
+    "token_sha256": "a903a50966462c534da2a4844637c25ec46e22487dce421697545fc66dc6de81",
+    "tsa_cert_sha256": "2da09da7f4131f9fe72db6c5e6e9c9656755af043f1ea742cc0d2120e141ebfc"
+  },
+  "unsealed_utc": "2026-12-15T07:08:07Z"
+}
